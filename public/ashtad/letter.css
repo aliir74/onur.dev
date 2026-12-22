@@ -1,0 +1,222 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url('./vazirmatn.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --ink: #26221f;
+  --paper: #faf8f3;
+  --line: #e4ddd3;
+  --quiet: #70655c;
+  --accent: #973f2b;
+  --display: Georgia, 'Times New Roman', serif;
+  --persian: Vazirmatn, Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ede9e4;
+    --paper: #191716;
+    --line: #423a34;
+    --quiet: #b8afa7;
+    --accent: #eb9b80;
+  }
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    17px/1.65 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.008em;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  max-width: 600px;
+  margin: clamp(16px, 5vw, 60px) auto;
+  padding: 0 22px;
+}
+:lang(fa) {
+  font-family: var(--persian);
+  letter-spacing: normal;
+}
+body:lang(fa) {
+  font-size: 18px;
+  line-height: 1.95;
+}
+p:lang(fa) {
+  text-align: justify;
+}
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 52%, transparent);
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 36px;
+}
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 6px 0;
+}
+.lang:lang(en) {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+.lang:lang(fa) {
+  font-size: 16px;
+}
+.author {
+  font-weight: 600;
+  font-size: 15px;
+}
+.author:lang(fa) {
+  font-size: 17px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font: 400 clamp(32px, 5.7vw, 44px) / 1.08 var(--display);
+  letter-spacing: -0.044em;
+  margin-bottom: 19px;
+  text-wrap: balance;
+}
+h1:lang(fa) {
+  font: 600 clamp(26px, 4.9vw, 34px) / 1.42 var(--persian);
+  letter-spacing: 0;
+  margin-bottom: 13px;
+}
+p + p {
+  margin-top: 14px;
+}
+strong {
+  font-weight: 620;
+}
+.origin {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 23px;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.seal {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(-8deg);
+}
+h2 {
+  font: normal 24px/1.25 var(--display);
+  letter-spacing: -0.025em;
+}
+.pron {
+  display: inline-block;
+  vertical-align: middle;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+  color: var(--quiet);
+  letter-spacing: 0.01em;
+  margin-inline-start: 9px;
+}
+.origin p {
+  font-size: 15px;
+  margin-top: 7px;
+}
+.origin .motto {
+  font: italic 19px/1.4 var(--display);
+  margin-top: 12px;
+}
+h2:lang(fa) {
+  font: 600 21px/1.55 var(--persian);
+  letter-spacing: 0;
+}
+.origin p:lang(fa) {
+  font-size: 16px;
+}
+.origin .motto:lang(fa) {
+  font: 600 17px/1.65 var(--persian);
+}
+@media (max-width: 540px) {
+  body {
+    font-size: 16px;
+  }
+  body:lang(fa) {
+    font-size: 17px;
+  }
+  main {
+    padding: 0 15px;
+  }
+  .top {
+    margin-bottom: 24px;
+  }
+  .origin {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 7px 13px;
+  }
+  .origin > div {
+    display: contents;
+  }
+  .origin h2 {
+    align-self: center;
+    font-size: 22px;
+  }
+  .origin p {
+    grid-column: 1/-1;
+  }
+  .origin .motto {
+    margin-top: 3px;
+  }
+  .origin h2:lang(fa) {
+    font-size: 19px;
+  }
+}
+@media (max-width: 365px) {
+  .pron {
+    display: block;
+    margin-inline-start: 0;
+  }
+}
+@media print {
+  main {
+    padding: 0;
+    margin: 0 auto;
+  }
+  .origin {
+    break-inside: avoid;
+  }
+  .lang {
+    display: none;
+  }
+}

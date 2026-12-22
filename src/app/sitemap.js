@@ -1,9 +1,8 @@
 import { getAllPosts, getAllPageSlugs } from '@/lib/contentful'
-import { getBookmarks } from '@/lib/raindrop'
 import { getSortedPosts } from '@/lib/utils'
 import { BASE_URL } from '@/constants'
 export default async function sitemap() {
-  const [allPosts, bookmarks, allPages] = await Promise.all([getAllPosts(), getBookmarks(), getAllPageSlugs()])
+  const [allPosts, allPages] = await Promise.all([getAllPosts(), getAllPageSlugs()])
 
   const sortedWritings = getSortedPosts(allPosts)
   const writings = sortedWritings.map((post) => {
@@ -52,6 +51,8 @@ export default async function sitemap() {
       changeFrequency: 'monthly',
       priority: 0.8
     },
+    { url: `${BASE_URL}/ashtad` },
+    { url: `${BASE_URL}/ashtad/fa` },
     ...pages,
     ...writings
   ]
