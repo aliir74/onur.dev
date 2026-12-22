@@ -49,7 +49,7 @@ Package manager: npm (has `package-lock.json`). Node 18.x required.
 
 ### Styling
 
-- The site favicon and menu share `src/app/icon.svg` (Star A). The letters use `public/ashtad/nib.svg` in tabs and
+- The site favicon and menu share `public/icon.svg` (Star A). The letters use `public/ashtad/nib.svg` in tabs and
   `seal.svg` in the text. Keep the 180 px PNGs and the 16, 32 and 48 px ICO in sync with their SVGs.
 - Tailwind CSS 3 with custom breakpoints (xs: 390px, sm: 435px)
 - Prettier config: single quotes, no semicolons, 120 print width, trailing comma none
