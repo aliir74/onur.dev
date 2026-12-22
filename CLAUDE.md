@@ -30,6 +30,7 @@ Package manager: npm (has `package-lock.json`). Node 18.x required.
 ### Route Structure
 
 - `/` — Home page
+- `/ashtad` and `/ashtad/fa` — English and Persian AI disclosure letters in `public/ashtad/`. `/assistant` redirects permanently to `/ashtad`. Run `node --test tests/ashtad.test.mjs` against a local server.
 - `/[slug]` — Dynamic pages from Contentful page collection
 - `/writing` — Blog listing; `/writing/[slug]` — Individual posts from Contentful
 - `/journey` — Journey/logbook from Contentful

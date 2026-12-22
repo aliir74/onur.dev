@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" class="seal" color="#973f2b" role="img" aria-label="Ashtad">
+  <circle cx="60" cy="60" r="57.2" stroke="currentColor" stroke-width="2.2"/>
+  <circle cx="60" cy="60" r="52.5" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="0.1 7.397"/>
+  <circle cx="60" cy="60" r="47.5" fill="currentColor"/>
+  <g fill="#fff6e4">
+    <path d="M60 18C61.4 25.5 62.5 27 69 28.5C62.5 30 61.4 31.5 60 39C58.6 31.5 57.5 30 51 28.5C57.5 27 58.6 25.5 60 18Z"/>
+    <path d="M58.7 41V59.4a5 5 0 1 0 2.6 0V41L78 69C72 74 70 80 69 84H51C50 80 48 74 42 69Z"/>
+    <path d="M51 87H69V91H51Z M53 94H67L60 101Z"/>
+    <path d="M48 37Q30 42 30 56Q39 55 48 37ZM41 55Q31 61 36 71Q41 67 41 55ZM21 48Q19 62 30 67Q30 57 21 48ZM23 66Q26 79 40 78Q35 70 23 66ZM41 75Q39 84 48 87Q48 80 41 75ZM31 81Q37 92 47 90Q42 83 31 81Z"/>
+    <path transform="translate(120 0) scale(-1 1)" d="M48 37Q30 42 30 56Q39 55 48 37ZM41 55Q31 61 36 71Q41 67 41 55ZM21 48Q19 62 30 67Q30 57 21 48ZM23 66Q26 79 40 78Q35 70 23 66ZM41 75Q39 84 48 87Q48 80 41 75ZM31 81Q37 92 47 90Q42 83 31 81Z"/>
+    <circle cx="41" cy="32" r="2.2"/><circle cx="79" cy="32" r="2.2"/>
+  </g>
+</svg>
