@@ -24,6 +24,7 @@ for (const [path, lang, dir, other, phrase] of [
     assert.ok(html.includes(`<a class="lang" href="${other}"`))
     assert.ok(html.includes(phrase))
     assert.ok(html.includes('/ashtad/seal.svg'))
+    assert.ok(html.includes('/_vercel/insights/script.js'))
     assert.ok(html.includes('https://www.iranicaonline.org/articles/correspondence-i/'))
   })
 }
