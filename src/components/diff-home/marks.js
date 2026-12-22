@@ -1,13 +1,14 @@
 import snapshot from './marks.json'
 
 /**
- * Every pull request Ali merged up to 22 December 2026, oldest first. It is a snapshot: nothing here is fetched.
- * A private pull request carries only its month, whether it grew the code, and whether an agent signed it.
+ * Every pull request Ali merged up to 22 December 2026, oldest month first. It is a snapshot: nothing here is fetched.
+ * A private pull request carries only its month, whether it grew the code, and whether an agent signed it. The order
+ * inside a month is random, so it does not give away the day either.
  *
  * marks.json holds:
  *   flags   one character per pull request: 48 + sign + 3 if an agent signed it + 6 if it is public
  *   months  [months since January 2017, how many merged that month]
- *   listed  [index, repo, number, day of the month, title or null] for the public ones
+ *   listed  [index, repo, number, day of the month, title or null] for the public ones that the page names
  *   face    x and y of each mark in a 340 by 440 portrait, times 10
  *   size    relative size of each mark in the portrait, times 100
  */

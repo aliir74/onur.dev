@@ -131,7 +131,7 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  touch-action: pan-y;
+  touch-action: manipulation;
 }
 
 .stage canvas {
@@ -1052,7 +1052,9 @@ a.island:focus-visible .islandName {
   .pool,
   .plus,
   .yours,
-  .filters {
+  .filters,
+  .top nav,
+  .next {
     display: none !important;
   }
 

@@ -73,7 +73,8 @@ export function startDiff(root) {
   let tipSize = null
 
   const section = () => sections[step]
-  const isShown = (k) => (!filter || filter(k)) && (section().isShown?.(k) ?? true)
+  const passesFilter = (k) => !filter || filter(k)
+  const isShown = (k) => passesFilter(k) && (section().isShown?.(k) ?? true)
 
   /** Where an element is inside the stage. */
   function box(element) {
@@ -122,7 +123,8 @@ export function startDiff(root) {
     const slices = Math.max(1, Math.ceil(elapsed * 120))
     last = now
     let moving = false
-    for (let i = 0; i < slices; i++) moving = advance(elapsed / slices)
+    if (still) settle()
+    else for (let i = 0; i < slices; i++) moving = advance(elapsed / slices)
     draw()
     request = moving ? requestAnimationFrame(frame) : 0
   }
@@ -134,7 +136,9 @@ export function startDiff(root) {
     request = requestAnimationFrame(frame)
   }
 
+  /** Skips the motion: everything goes to its final place at once. */
   function settle() {
+    lens.strength = inside ? 1 : 0
     section().finish?.()
     field.settle(isShown)
   }
@@ -193,7 +197,7 @@ export function startDiff(root) {
 
     const canPoint = inside && section().pointable !== false
     const reach = touch ? 34 : section().reach ?? 22
-    const found = canPoint ? field.nearest(lens.x, lens.y, reach, isShown) : -1
+    const found = canPoint ? field.nearest(lens.x, lens.y, reach, passesFilter) : -1
     if (found !== near) {
       near = found
       section().hover?.(found)
@@ -239,7 +243,6 @@ export function startDiff(root) {
     nav.scrollTo({ left: tabs[step].offsetLeft - nav.offsetLeft - 60, behavior: still ? 'auto' : 'smooth' })
 
     section().layout(true)
-    if (still) settle()
     wake()
   }
 
@@ -301,7 +304,6 @@ export function startDiff(root) {
         const pressed = button.getAttribute('aria-pressed') !== 'true'
         filters.forEach((other) => other.setAttribute('aria-pressed', String(pressed && other === button)))
         filter = pressed ? FILTERS[button.dataset.filter] : null
-        if (still) settle()
         wake()
       })
     )

@@ -74,10 +74,6 @@ export function createOneApp({ field, part, box, random, still, isTouch, signal,
 
   function seek(i) {
     target = clamp(i, 0, LAST)
-    if (still) {
-      at = target
-      drawRows()
-    }
     wake()
   }
 
@@ -105,8 +101,8 @@ export function createOneApp({ field, part, box, random, still, isTouch, signal,
   log.addEventListener(
     'click',
     (event) => {
-      // on a touch screen the first tap reads the row; the link is in the text above the log
-      if (!isTouch()) return
+      // on a touch screen a tap reads the row; the link is in the text above the log. Enter still opens it (detail 0)
+      if (!isTouch() || event.detail === 0) return
       event.preventDefault()
       seekTo(event.clientY)
     },

@@ -21,7 +21,7 @@ export function createContact({ field, part, box, random, signal, wake }) {
     },
     { signal }
   )
-  title.addEventListener('keydown', (event) => event.key === 'Enter' && send.click(), { signal })
+  title.addEventListener('keydown', (event) => event.key === 'Enter' && !event.isComposing && send.click(), { signal })
 
   return {
     lens: { radius: 46, grow: 0.9, push: 4 },

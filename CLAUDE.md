@@ -46,7 +46,8 @@ marks new places.
 - A new section needs an entry in `STEPS` (`content.js`), a `Panel` (`index.js`) and a file in `sections/` that is
   listed in `SECTIONS` (`engine.js`), all in the same order.
 - `marks.json` is a snapshot of GitHub up to 22 December 2026. Nothing is fetched. This repo is public, so a private
-  pull request may only carry its month, its sign (grew, shrank, even) and whether an agent signed it.
+  pull request may only carry its month, its sign (grew, shrank, even) and whether an agent signed it. The order inside
+  a month is random on purpose: a chronological order would give away the day.
 - `src/components/site-shell.js` leaves out the side menu on `/` only.
 
 ### Key Patterns

@@ -169,7 +169,7 @@ export function DiffHome() {
             <div className={styles.agentsText}>
               <div>
                 <p>
-                  The same marks, stacked by quarter. The first orange one was merged on 5 September 2025. Since then,{' '}
+                  The same marks, stacked by quarter. The first orange one was merged in September 2025. Since then,{' '}
                   {signedShare} pull requests say an agent helped.
                 </p>
                 <Next to={3}>One app, start to finish</Next>
