@@ -1,0 +1,1121 @@
+/*
+ * The homepage. Everything sits on one stage; CSS decides where the text and the drawing areas go, and the engine
+ * measures the areas (.face, .track, .heap, .chart, .strip, .log, .pool, .plus) and fills them with marks.
+ */
+
+.root {
+  --ground: #eef1f6;
+  --ink: #10163a;
+  --soft: #565c78;
+  --line: #c5ccdd;
+  --blue: #1d4fd0;
+  --orange: #ff5a1f;
+  --orange-ink: #b5350a;
+
+  --edge: max(
+    clamp(16px, 3.4vw, 56px),
+    calc((100% - 1400px) / 2)
+  ); /* side margin: the content is at most 1400px wide */
+  --content: calc(100% - 2 * var(--edge));
+  --head: clamp(37px, min(6vw, 10.6dvh), 100px);
+  --text: clamp(15.5px, min(1.32vw, 2.2dvh), 20px);
+  --small: clamp(12.5px, min(1vw, 1.65dvh), 15px);
+
+  position: relative;
+  display: flex;
+  flex: none; /* never squeezed into the scroll area: on a phone the page is taller than the screen */
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 640px;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--text);
+  line-height: 1.48;
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.root button {
+  padding: 0;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.root p {
+  margin: 0 0 0.7em;
+  line-height: inherit;
+}
+
+/* ---- name and sections */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px var(--edge) 0;
+}
+
+.top h1 {
+  margin: 0;
+  color: inherit;
+  font-size: calc(var(--text) * 1.12);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.top nav {
+  display: flex;
+  margin-right: -8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.top nav::-webkit-scrollbar {
+  display: none;
+}
+
+.top nav a {
+  display: grid;
+  grid-template-columns: 0.9em auto;
+  align-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--soft);
+  font-size: calc(var(--text) * 0.94);
+  white-space: nowrap;
+}
+
+.top nav a::before {
+  content: '·';
+  font-weight: 700;
+}
+
+/* keeps the width of the bold name, so nothing shifts when a section becomes the current one */
+.top nav a::after {
+  content: attr(data-text);
+  grid-column: 2;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 750;
+}
+
+.top nav a:hover {
+  color: var(--ink);
+}
+
+.top nav a[aria-current] {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.top nav a[aria-current]::before {
+  content: '+';
+  color: var(--orange-ink);
+}
+
+/* ---- the stage */
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: manipulation;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  padding: clamp(10px, 2.2dvh, 26px) var(--edge) 12px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
+}
+
+.panel[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s 0.12s;
+}
+
+.copy {
+  position: relative;
+  max-width: 24em;
+}
+
+.copy p,
+.resultsHead p {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4; /* long words only: never "re-pos" or "Van-couver" */
+  -webkit-hyphenate-limit-before: 4; /* the same for Safari */
+  -webkit-hyphenate-limit-after: 4;
+}
+
+.root .note {
+  color: var(--soft);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--small);
+  line-height: 1.5;
+  text-align: left;
+  hyphens: none;
+}
+
+.root .next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.next::after {
+  content: '\2192';
+  transition: transform 0.2s;
+}
+
+.next:hover::after {
+  transform: translateX(4px);
+}
+
+/* ---- headlines as diffs: a thin condensed line goes, a heavy wide line comes */
+
+.root .diff {
+  margin: 0 0 0.34em;
+  color: inherit;
+  font-size: var(--head);
+  font-weight: 800;
+  line-height: 1.03;
+  letter-spacing: -0.014em;
+}
+
+.diff > span {
+  position: relative;
+  display: block;
+  width: max-content;
+  padding-left: 0.86em;
+  white-space: nowrap;
+}
+
+.diff > span::before {
+  position: absolute;
+  left: 0;
+  font-weight: 500;
+  font-stretch: 100%;
+}
+
+.diff i {
+  display: inline-block;
+  font-style: normal;
+  transform-origin: 0 60%;
+}
+
+.removed,
+.unchanged {
+  color: var(--soft);
+  font-weight: 260;
+  font-stretch: 78%;
+}
+
+.removed::before {
+  content: '\2212';
+}
+
+/* the heavy cut of the removed line: it narrows away as the thin one appears */
+.removed::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0.86em;
+  color: var(--ink);
+  font-weight: 820;
+  font-stretch: 112%;
+  opacity: 0;
+  transform-origin: 0 60%;
+}
+
+.added {
+  font-weight: 820;
+  font-stretch: 112%;
+  word-spacing: 0.07em;
+}
+
+.added::before {
+  content: '+';
+}
+
+.panel[data-on] .removed::after {
+  animation: goes 0.8s cubic-bezier(0.5, 0, 0.2, 1) 0.1s both;
+}
+
+.panel[data-on] .removed i {
+  animation: appears 0.45s ease 0.45s both;
+}
+
+.panel[data-on] .added i {
+  animation: comes 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) 0.4s both;
+}
+
+.panel[data-on] .diff i,
+.panel[data-on] .removed::after {
+  will-change: transform, opacity;
+}
+
+@keyframes goes {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.52);
+  }
+}
+
+@keyframes appears {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes comes {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.42);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---- 1. hello */
+
+.face {
+  position: absolute;
+  top: 0;
+  bottom: -8px;
+  left: calc(var(--edge) + var(--content) * 0.45);
+  right: var(--edge);
+}
+
+/* ---- 2. results */
+
+.results {
+  display: flex;
+  flex-direction: column;
+}
+
+.resultsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 clamp(24px, 4vw, 64px);
+}
+
+.resultsHead > div {
+  flex: 1 1 22em;
+  max-width: 34em;
+}
+
+.results ol {
+  display: grid;
+  flex: 1;
+  grid-template-rows: repeat(4, minmax(62px, 1fr));
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: grid;
+  grid-template-columns: minmax(222px, 26%) 1fr;
+  column-gap: 20px;
+}
+
+.results button {
+  align-self: end;
+}
+
+.results strong {
+  display: block;
+  font-size: calc(var(--text) * 0.88);
+  font-weight: 620;
+  line-height: 1.3;
+}
+
+.change {
+  display: block;
+  font-size: calc(var(--text) * 1.6);
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+.change i,
+.change b {
+  display: inline-block;
+  font-style: normal;
+  transform-origin: 0 60%;
+}
+
+.change i {
+  position: relative;
+  margin-right: 0.4em;
+  color: var(--soft);
+  font-weight: 260;
+  font-stretch: 78%;
+}
+
+.change u {
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.4s;
+}
+
+.change i::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink);
+  font-weight: 820;
+  font-stretch: 108%;
+  transform-origin: 0 60%;
+  transition:
+    opacity 0.5s,
+    transform 0.6s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.change b {
+  font-weight: 820;
+  font-stretch: 108%;
+  opacity: 0;
+  transform: scaleX(0.5);
+  transition:
+    opacity 0.35s 0.15s,
+    transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) 0.1s;
+}
+
+.results li[data-done] u {
+  opacity: 1;
+}
+
+.results li[data-done] i::after {
+  opacity: 0;
+  transform: scaleX(0.5);
+}
+
+.results li[data-done] b {
+  opacity: 1;
+  transform: none;
+}
+
+.results small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(var(--text) * 0.84);
+  line-height: 1.35;
+}
+
+.results .track {
+  display: block;
+  margin-top: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.heap {
+  flex: 0 0 21%;
+  margin-top: 6px;
+}
+
+/* ---- 3. agents */
+
+.chart {
+  position: absolute;
+  top: 8px;
+  right: var(--edge);
+  bottom: calc(var(--small) * 1.4 + 14px);
+  left: var(--edge);
+}
+
+.agents .copy {
+  max-width: none;
+}
+
+.agentsText {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(20px, 3vw, 44px);
+}
+
+.agentsText > div {
+  max-width: 23em;
+}
+
+.agentsText .note {
+  flex: none;
+  padding-top: 0.25em;
+}
+
+.chart > div {
+  position: absolute;
+  color: var(--orange-ink);
+  font-size: var(--small);
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.chart > [data-kind='base'] {
+  height: 1px;
+  background: var(--line);
+}
+
+.chart > [data-kind='year'] {
+  color: var(--soft);
+  font-weight: 400;
+  transform: translateX(-50%);
+}
+
+.chart > [data-kind='peak'] {
+  text-align: right;
+}
+
+.chart > [data-kind='flag'] {
+  width: 1px;
+  background: var(--orange-ink);
+}
+
+.chart > [data-kind='flag'] span {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  padding-bottom: 3px;
+}
+
+/* ---- 4. one app */
+
+.app {
+  --log: calc(var(--edge) + var(--content) * 0.5);
+}
+
+.app .copy {
+  max-width: min(25em, 39%);
+}
+
+.detail {
+  min-height: 8.6em;
+  margin-top: 0.4em;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--line);
+}
+
+.detail span {
+  color: var(--soft);
+  font-size: 0.88em;
+}
+
+.detail b {
+  display: block;
+  margin: 2px 0;
+  font-size: 1.1em;
+  font-weight: 750;
+  line-height: 1.28;
+}
+
+.root .detail a,
+.root .note a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.detail a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.strip {
+  position: absolute;
+  top: 14px;
+  right: calc(100% - var(--log) + 12px);
+  bottom: 14px;
+  width: max(44px, var(--content) * 0.065);
+}
+
+.log {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  bottom: 14px;
+  left: var(--log);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  cursor: pointer;
+  mask-image: linear-gradient(90deg, #000 86%, transparent);
+}
+
+.log a {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink);
+  font-size: var(--text);
+  line-height: 1.6;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  transition: none;
+  will-change: transform;
+}
+
+.log a[data-quiet] {
+  color: #4a5170;
+}
+
+.log i {
+  display: inline-block;
+  width: 1.7em;
+  margin-right: 0.5em;
+  color: var(--soft);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 400;
+  text-align: right;
+}
+
+/* ---- 5. open source: the text takes the place of four islands */
+
+.source {
+  display: grid;
+  grid-template-rows: 1.3fr 1.15fr 1.05fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 14px;
+}
+
+.source .copy {
+  grid-area: 1 / 1 / 3 / 3;
+  max-width: none;
+}
+
+.source .diff {
+  font-size: calc(var(--head) * 0.88);
+}
+
+.source .copy > div {
+  max-width: 24em;
+}
+
+.source .copy .note {
+  margin: 0;
+}
+
+.island {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  color: var(--ink);
+  text-align: center;
+}
+
+.pool {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.islandName {
+  max-width: 13em;
+  font-size: calc(var(--text) * 0.94);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.islandName small {
+  display: block;
+  color: var(--soft);
+  font-size: calc(var(--text) * 0.81);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+a.islandName:hover,
+a.islandName:focus-visible {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- 6. contact */
+
+.contact .copy {
+  max-width: none;
+}
+
+.request,
+.contact .note {
+  max-width: min(19em, 31%);
+}
+
+.request label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.92em;
+  font-weight: 650;
+}
+
+.request input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #8d96b2;
+  border-radius: 7px;
+  background: #fff;
+  color: inherit;
+  font-size: max(16px, 1em); /* iOS zooms in on anything smaller */
+}
+
+.request input::placeholder {
+  color: #6a7190;
+}
+
+.request a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: 10px 0 8px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.request a:hover {
+  background: var(--blue);
+}
+
+.request p {
+  color: var(--soft);
+  font-size: 0.88em;
+}
+
+.plus {
+  position: absolute;
+  top: 10px;
+  right: var(--edge);
+  bottom: 14px;
+  left: calc(var(--edge) + var(--content) * 0.36);
+}
+
+.yours {
+  position: absolute;
+  width: 1px;
+  background: var(--orange-ink);
+}
+
+.yours span {
+  position: absolute;
+  right: -5px;
+  bottom: 100%;
+  padding-bottom: 3px;
+  color: var(--orange-ink);
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ---- what the mark under the pointer was */
+
+.tip {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(300px, 70vw);
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: #fff;
+  font-size: max(13px, 0.84em);
+  line-height: 1.36;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.tip[data-on] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tip[data-pinned] {
+  pointer-events: auto;
+}
+
+.tip b {
+  display: block;
+  font-weight: 650;
+}
+
+.tip span {
+  color: #c6cce4;
+}
+
+.tip a:not([hidden]) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: #ffb79c;
+  font-weight: 650;
+}
+
+/* ---- the kinds of mark, and the rest of the site */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  padding: 2px calc(var(--edge) - 9px) 8px;
+  font-size: calc(var(--text) * 0.88);
+}
+
+.filters,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters button:hover {
+  background: #fff8;
+}
+
+.filters button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.filters svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+.filters rect,
+.filters circle {
+  stroke: none;
+}
+
+.filters [data-filter='signed'] rect {
+  fill: var(--orange);
+}
+
+.filters [data-filter='unsigned'] rect {
+  fill: var(--blue);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 9px;
+  color: var(--soft);
+}
+
+.links a:hover {
+  color: var(--blue);
+}
+
+/* ---- short windows: longer lines, so the text needs less height */
+
+@media (max-height: 760px) and (min-width: 641px) {
+  .agentsText > div,
+  .source .copy > div {
+    max-width: 30em;
+  }
+
+  .source .next + .note {
+    display: inline;
+    margin-left: 20px;
+  }
+}
+
+/* ---- narrow windows and phones on their side: the text needs more lines, so the page may scroll */
+
+@media (max-width: 960px) {
+  .root {
+    min-height: 800px;
+  }
+}
+
+/* ---- phones: the text on top, the drawing under it, and the page scrolls */
+
+@media (max-width: 640px) {
+  .root {
+    --head: min(37px, 10.2vw);
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .top {
+    display: block;
+    padding-top: 12px;
+  }
+
+  .top nav {
+    margin: 2px calc(-1 * var(--edge)) 0 -8px;
+    padding-right: var(--edge);
+  }
+
+  .stage {
+    flex: none;
+    height: 800px;
+  }
+
+  .copy,
+  .app .copy {
+    max-width: none;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .hello {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .face {
+    position: static;
+    flex: 1;
+    margin: 0 -8px -14px;
+  }
+
+  .resultsHead > div {
+    flex-basis: 100%;
+  }
+
+  .results ol {
+    grid-template-rows: repeat(4, 1fr);
+  }
+
+  .results li {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .results .track {
+    margin-top: 2px;
+  }
+
+  .heap {
+    flex-basis: 118px;
+  }
+
+  .agentsText {
+    display: block;
+  }
+
+  .agentsText > div {
+    max-width: none;
+  }
+
+  .app {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  .app .copy {
+    grid-column: 1 / 3;
+  }
+
+  /* always room for a title of three lines, so the log under it never moves */
+  .detail {
+    min-height: calc(6.3em + 50px);
+  }
+
+  .detail b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .strip,
+  .log {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+
+  .log {
+    grid-column: 2;
+    margin-right: calc(-1 * var(--edge));
+  }
+
+  .source {
+    grid-template-rows: auto 1.2fr 1.05fr 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px 6px;
+  }
+
+  .source .copy {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+
+  .source .diff {
+    font-size: var(--head);
+  }
+
+  .source .copy > div,
+  .request,
+  .contact .note {
+    max-width: none;
+  }
+
+  .islandName {
+    font-size: 13px;
+  }
+
+  .islandName small {
+    font-size: 12px;
+    line-height: 1.22;
+  }
+
+  .contact {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .plus {
+    position: static;
+    flex: 1;
+    margin-top: 6px;
+  }
+
+  .foot {
+    padding: 4px calc(var(--edge) - 9px) 14px;
+  }
+}
+
+/* small or zoomed phones: the text needs more lines, so the drawing gets more height */
+@media (max-width: 350px) {
+  .stage {
+    height: 900px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---- without JavaScript there are no marks: the text of every section, one after the other */
+
+@media (scripting: none) {
+  .root,
+  .stage {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  .panel {
+    position: relative;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .face,
+  .track,
+  .heap,
+  .chart,
+  .strip,
+  .pool,
+  .plus,
+  .yours,
+  .filters,
+  .top nav,
+  .next {
+    display: none !important;
+  }
+
+  .app {
+    display: block;
+  }
+
+  .log,
+  .log a {
+    position: static;
+    margin: 0;
+    white-space: normal;
+    mask-image: none;
+  }
+
+  .change u,
+  .change b {
+    opacity: 1;
+    transform: none;
+  }
+
+  .change i::after {
+    opacity: 0;
+  }
+}

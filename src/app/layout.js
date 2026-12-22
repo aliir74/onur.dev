@@ -10,6 +10,7 @@ import { EyeIcon } from 'lucide-react'
 import { TailwindIndicator } from '@/components/tailwind-indicator'
 import { SideMenu } from '@/components/side-menu'
 import { MenuContent } from '@/components/menu-content'
+import { SiteShell } from '@/components/site-shell'
 import { preloadGetAllPosts } from '@/lib/contentful'
 import { sharedMetadata } from '@/app/shared-metadata'
 import { BASE_URL } from '@/constants'
@@ -31,12 +32,15 @@ export default async function RootLayout({ children }) {
               </div>
             </div>
           )}
-          <div className="lg:flex">
-            <SideMenu className="relative hidden lg:flex">
-              <MenuContent />
-            </SideMenu>
-            <div className="flex flex-1">{children}</div>
-          </div>
+          <SiteShell
+            menu={
+              <SideMenu className="relative hidden lg:flex">
+                <MenuContent />
+              </SideMenu>
+            }
+          >
+            {children}
+          </SiteShell>
         </main>
         <TailwindIndicator />
         <SpeedInsights />
