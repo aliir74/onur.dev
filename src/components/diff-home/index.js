@@ -75,10 +75,6 @@ export function DiffHome() {
 
   return (
     <DiffStage className={cn(styles.root, monaSans.variable)}>
-      <noscript>
-        <style>{`[data-part="panel"] { position: relative !important; opacity: 1 !important; visibility: visible !important }`}</style>
-      </noscript>
-
       <header className={styles.top}>
         <h1>Ali Irani</h1>
         <nav aria-label="Sections">

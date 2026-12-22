@@ -1027,3 +1027,48 @@ a.island:focus-visible .islandName {
     animation: none !important;
   }
 }
+
+/* ---- without JavaScript there are no marks: the text of every section, one after the other */
+
+@media (scripting: none) {
+  .root,
+  .stage {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  .panel {
+    position: relative;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .face,
+  .track,
+  .heap,
+  .chart,
+  .strip,
+  .pool,
+  .plus,
+  .yours,
+  .filters {
+    display: none !important;
+  }
+
+  .log,
+  .log a {
+    position: static;
+    height: auto;
+  }
+
+  .change u,
+  .change b {
+    opacity: 1;
+    transform: none;
+  }
+
+  .change i::after {
+    opacity: 0;
+  }
+}
