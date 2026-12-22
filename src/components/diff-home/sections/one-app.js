@@ -25,7 +25,7 @@ export function createOneApp({ field, part, box, random, still, isTouch, signal,
   let at = APP_OPENS_ON // where the lens is now, in rows
   let target = APP_OPENS_ON
   let drawn = -1
-  let described = APP_OPENS_ON
+  let described = -1
 
   const weight = (i, lens) => base[i] + LENS * Math.exp(-(((i - lens) / LENS_REACH) ** 2))
 
@@ -120,6 +120,9 @@ export function createOneApp({ field, part, box, random, still, isTouch, signal,
     { signal }
   )
   links.forEach((link, i) => link.addEventListener('focus', () => seek(i), { signal }))
+  // without this script every row is a link of its own; with it, Tab stops once and the arrow keys do the rest
+  log.setAttribute('aria-label', 'ShotPrompt pull requests, newest first. Use the up and down arrow keys.')
+  describe(APP_OPENS_ON)
   drawRows() // style the rows now, not in the middle of a transition
 
   return {

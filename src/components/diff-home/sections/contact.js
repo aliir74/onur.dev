@@ -5,7 +5,7 @@ import { COUNT } from '../marks'
 const ACROSS = 51 // a plus with arms 17 marks wide has 1,445 places: enough for every mark and one more
 const ARM = ACROSS / 3
 
-/** One big plus in merge order. The next place is open, and it belongs to the visitor. */
+/** One big plus, filled month by month. The next place is open, and it belongs to the visitor. */
 export function createContact({ field, part, box, random, signal, wake }) {
   const title = part('title')
   const send = part('send')
@@ -21,7 +21,14 @@ export function createContact({ field, part, box, random, signal, wake }) {
     },
     { signal }
   )
-  title.addEventListener('keydown', (event) => event.key === 'Enter' && !event.isComposing && send.click(), { signal })
+  title.addEventListener(
+    'keydown',
+    (event) => {
+      // Enter can also confirm a word in an input method. Safari reports that one with key code 229 only
+      if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) send.click()
+    },
+    { signal }
+  )
 
   return {
     lens: { radius: 46, grow: 0.9, push: 4 },

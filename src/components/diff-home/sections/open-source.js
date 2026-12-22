@@ -15,8 +15,8 @@ export function createOpenSource({ field, parts, box, random, shuffle, signal, w
     ...names,
     ...names[0].closest('[data-part="panel"]').querySelectorAll('h2 > span, [data-part="sea-text"]')
   ]
-  let named = -1 // the island whose name is under the pointer
-  let pointed = -1 // the island whose mark is under the pointer
+  let named = -1 // the island whose name has the pointer or the focus
+  let pointed = -1 // the mark under the pointer
 
   names.forEach((name, i) => {
     const set = (value) => () => {
@@ -139,11 +139,11 @@ export function createOpenSource({ field, parts, box, random, shuffle, signal, w
     },
 
     isShown(k) {
-      const island = named < 0 ? pointed : named
+      const island = pointed < 0 ? named : islandOf.get(pointed) ?? -1
       return island < 0 || islandOf.get(k) === island
     },
     hover(k) {
-      pointed = islandOf.get(k) ?? -1
+      pointed = k
     }
   }
 }

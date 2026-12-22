@@ -207,14 +207,10 @@ export function DiffHome() {
             <p className={cn(styles.note, styles.wideOnly)}>{'// the strip is all my other merges'}</p>
           </div>
           <div className={styles.strip} data-part="strip" />
-          <ol
-            className={styles.log}
-            data-part="log"
-            aria-label="ShotPrompt pull requests, newest first. Use the up and down arrow keys."
-          >
-            {APP.map(({ number: id, projectDay, title, url }, i) => (
+          <ol className={styles.log} data-part="log" aria-label="ShotPrompt pull requests, newest first">
+            {APP.map(({ number: id, projectDay, title, url }) => (
               <li key={id}>
-                <a href={url} target="_blank" rel="noopener noreferrer" tabIndex={i === APP_OPENS_ON ? 0 : -1}>
+                <a href={url} target="_blank" rel="noopener noreferrer">
                   <i>{projectDay}</i> {title}
                 </a>
               </li>
