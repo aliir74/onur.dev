@@ -17,10 +17,12 @@ const nextConfig = {
     deviceSizes: [390, 435, 768, 1024, 1280],
     formats: ['image/avif']
   },
-  // Standalone letters keep their own language, direction and typography outside the CMS layout.
   async rewrites() {
     return {
       beforeFiles: [
+        // Keep the original PNG URL available to bookmarks and link previews.
+        { source: '/icon', destination: '/apple-icon.png' },
+        // Standalone letters keep their own language, direction and typography outside the CMS layout.
         { source: '/ashtad', destination: '/ashtad/en.html' },
         { source: '/ashtad/fa', destination: '/ashtad/fa.html' }
       ]

@@ -30,7 +30,7 @@ Package manager: npm (has `package-lock.json`). Node 18.x required.
 ### Route Structure
 
 - `/` — Home page
-- `/ashtad` and `/ashtad/fa` — English and Persian AI disclosure letters in `public/ashtad/`. `/assistant` redirects permanently to `/ashtad`. Run `node --test tests/ashtad.test.mjs` against a local server.
+- `/ashtad` and `/ashtad/fa` — English and Persian AI disclosure letters in `public/ashtad/`. `/assistant` redirects permanently to `/ashtad`. Run `node --test tests/*.test.mjs` against a local server.
 - `/[slug]` — Dynamic pages from Contentful page collection
 - `/writing` — Blog listing; `/writing/[slug]` — Individual posts from Contentful
 - `/journey` — Journey/logbook from Contentful
@@ -49,6 +49,8 @@ Package manager: npm (has `package-lock.json`). Node 18.x required.
 
 ### Styling
 
+- The site favicon and menu share `public/icon.svg` (Star A). The letters use `public/ashtad/nib.svg` in tabs and
+  `seal.svg` in the text. Keep the 180 px PNGs and the 16, 32 and 48 px ICO in sync with their SVGs.
 - Tailwind CSS 3 with custom breakpoints (xs: 390px, sm: 435px)
 - Prettier config: single quotes, no semicolons, 120 print width, trailing comma none
 - Geist font family (sans + mono) loaded via `geist` package

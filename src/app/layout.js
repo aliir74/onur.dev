@@ -54,6 +54,14 @@ export default async function RootLayout({ children }) {
 
 export const metadata = {
   metadataBase: new URL(BASE_URL),
+  // Files in public/ can revalidate even when the menu or a bookmark uses an unversioned URL.
+  icons: {
+    icon: [
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
+      { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' }
+    ],
+    apple: { url: '/apple-icon.png', type: 'image/png', sizes: '180x180' }
+  },
   robots: {
     index: true,
     follow: true
