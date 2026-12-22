@@ -83,7 +83,7 @@ export function createResults({ field, part, parts, box, random, shuffle, still,
     if (still) return
     rows[r].removeAttribute('data-done')
     for (const k of gone[r]) field.place(k, ...home.get(k), barSize, { wait: random() * 0.2, stiffness: 120 })
-    drops = [...drops.filter(([, row]) => row !== r), [clock + 1.15, r]]
+    drops = [...drops.filter(([, row]) => row !== r), [clock + 1.15, r]].sort((a, b) => a[0] - b[0])
     wake()
   }
 

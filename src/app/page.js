@@ -15,10 +15,14 @@ const description =
 
 export const metadata = {
   description,
+  // this replaces the openGraph of the layout as a whole, so it repeats what stays the same
   openGraph: {
     title: sharedMetadata.title,
     description,
-    url: '/'
+    type: 'website',
+    url: '/',
+    siteName: sharedMetadata.title,
+    locale: 'en_IE'
   }
 }
 

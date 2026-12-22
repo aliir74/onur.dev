@@ -136,9 +136,9 @@ export function createAgents({ field, part, box, random }) {
       const quarter = columnOf(k)
       let top = field.height
       for (const other of ALL) if (columnOf(other) === quarter) top = Math.min(top, field.y[other])
-      const x = clamp(middle.get(quarter) - width / 2, 8, field.width - width - 8)
-      if (top - height - 10 >= 4) return [x, top - height - 10]
-      return [middle.get(quarter) - width - 34, clamp(field.y[k] - height / 2, 8, field.height - height - 8)]
+      const inside = (x) => clamp(x, 8, field.width - width - 8)
+      if (top - height - 10 >= 4) return [inside(middle.get(quarter) - width / 2), top - height - 10]
+      return [inside(middle.get(quarter) - width - 34), clamp(field.y[k] - height / 2, 8, field.height - height - 8)]
     }
   }
 }

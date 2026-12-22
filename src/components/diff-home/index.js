@@ -137,10 +137,10 @@ export function DiffHome() {
                 <button type="button">
                   <strong>{what}</strong>
                   <span className={styles.change}>
-                    <i data-text={before}>
+                    <i data-text={before} aria-hidden="true">
                       <u>{before}</u>
                     </i>
-                    <span className="sr-only"> to </span>
+                    <span className="sr-only">{before} to </span>
                     <b>{after}</b>
                   </span>
                   <small>{how}</small>
@@ -239,20 +239,19 @@ export function DiffHome() {
             </div>
           </div>
           {ISLANDS.map(({ name, note, url }) => {
-            const Label = url ? 'a' : 'div'
+            const Name = url ? 'a' : 'div'
             return (
-              <Label
-                key={name}
-                className={styles.island}
-                data-part="island"
-                {...(url && { href: url, target: '_blank', rel: 'noopener noreferrer' })}
-              >
-                <span className={styles.pool} data-part="pool" />
-                <span className={styles.islandName} data-part="sea-text">
+              <div key={name} className={styles.island}>
+                <div className={styles.pool} data-part="pool" />
+                <Name
+                  className={styles.islandName}
+                  data-part="island-name"
+                  {...(url && { href: url, target: '_blank', rel: 'noopener noreferrer' })}
+                >
                   {name}
                   <small>{note}</small>
-                </span>
-              </Label>
+                </Name>
+              </div>
             )
           })}
         </Panel>

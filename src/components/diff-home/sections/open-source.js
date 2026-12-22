@@ -10,23 +10,27 @@ const sea = ALL.filter((k) => !islandOf.has(k))
 
 /** Every public project is an island. The other marks are the sea around them. */
 export function createOpenSource({ field, parts, box, random, shuffle, signal, wake }) {
-  const labels = parts('island')
-  const texts = labels[0].closest('[data-part="panel"]').querySelectorAll('h2 > span, [data-part="sea-text"]')
-  let hovered = -1
+  const names = parts('island-name')
+  const texts = [
+    ...names,
+    ...names[0].closest('[data-part="panel"]').querySelectorAll('h2 > span, [data-part="sea-text"]')
+  ]
+  let named = -1 // the island whose name is under the pointer
+  let pointed = -1 // the island whose mark is under the pointer
 
-  labels.forEach((label, i) => {
+  names.forEach((name, i) => {
     const set = (value) => () => {
-      hovered = value
+      named = value
       wake()
     }
-    label.addEventListener('pointerenter', set(i), { signal })
-    label.addEventListener('focus', set(i), { signal })
-    label.addEventListener('pointerleave', set(-1), { signal })
-    label.addEventListener('blur', set(-1), { signal })
+    name.addEventListener('pointerenter', set(i), { signal })
+    name.addEventListener('focus', set(i), { signal })
+    name.addEventListener('pointerleave', set(-1), { signal })
+    name.addEventListener('blur', set(-1), { signal })
   })
 
   function layoutIslands() {
-    const pools = labels.map((label) => box(label.querySelector('[data-part="pool"]')))
+    const pools = parts('pool').map(box)
     const widest = field.width < 640 ? 5.4 : 13
     const gap = Math.min(
       widest,
@@ -120,7 +124,7 @@ export function createOpenSource({ field, parts, box, random, shuffle, signal, w
     reach: 14,
 
     layout(entering) {
-      if (entering) hovered = -1
+      if (entering) named = pointed = -1
       const { pitch, places } = freePlaces(layoutIslands())
       const size = clamp(pitch * 0.2, 1.3, 3.4)
       for (const [k, [x, y]] of pair(places)) {
@@ -134,6 +138,12 @@ export function createOpenSource({ field, parts, box, random, shuffle, signal, w
       }
     },
 
-    isShown: (k) => hovered < 0 || islandOf.get(k) === hovered
+    isShown(k) {
+      const island = named < 0 ? pointed : named
+      return island < 0 || islandOf.get(k) === island
+    },
+    hover(k) {
+      pointed = islandOf.get(k) ?? -1
+    }
   }
 }

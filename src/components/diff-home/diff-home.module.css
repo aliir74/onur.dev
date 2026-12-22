@@ -23,6 +23,7 @@
 
   position: relative;
   display: flex;
+  flex: none; /* never squeezed into the scroll area: on a phone the page is taller than the screen */
   flex-direction: column;
   width: 100%;
   height: 100dvh;
@@ -667,8 +668,8 @@
   line-height: 1.3;
 }
 
-a.island:hover .islandName,
-a.island:focus-visible .islandName {
+a.islandName:hover,
+a.islandName:focus-visible {
   color: var(--blue);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -886,11 +887,19 @@ a.island:focus-visible .islandName {
   }
 }
 
+/* ---- narrow windows and phones on their side: the text needs more lines, so the page may scroll */
+
+@media (max-width: 960px) {
+  .root {
+    min-height: 800px;
+  }
+}
+
 /* ---- phones: the text on top, the drawing under it, and the page scrolls */
 
 @media (max-width: 640px) {
   .root {
-    --head: 37px;
+    --head: min(37px, 10.2vw);
     height: auto;
     min-height: 100dvh;
   }
@@ -960,18 +969,38 @@ a.island:focus-visible .islandName {
   }
 
   .app {
-    --log: 88px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px 12px;
   }
 
+  .app .copy {
+    grid-column: 1 / 3;
+  }
+
+  /* always room for a title of three lines, so the log under it never moves */
   .detail {
-    min-height: 0;
+    min-height: calc(6.3em + 50px);
+  }
+
+  .detail b {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
   }
 
   .strip,
   .log {
-    top: auto;
-    bottom: 10px;
-    height: 376px;
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+
+  .log {
+    grid-column: 2;
+    margin-right: calc(-1 * var(--edge));
   }
 
   .source {
@@ -1019,6 +1048,13 @@ a.island:focus-visible .islandName {
   }
 }
 
+/* small or zoomed phones: the text needs more lines, so the drawing gets more height */
+@media (max-width: 350px) {
+  .stage {
+    height: 900px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .root *,
   .root *::before,
@@ -1058,10 +1094,16 @@ a.island:focus-visible .islandName {
     display: none !important;
   }
 
+  .app {
+    display: block;
+  }
+
   .log,
   .log a {
     position: static;
-    height: auto;
+    margin: 0;
+    white-space: normal;
+    mask-image: none;
   }
 
   .change u,
