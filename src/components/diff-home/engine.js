@@ -47,6 +47,7 @@ export function startDiff(root) {
   const part = (name) => root.querySelector(`[data-part="${name}"]`)
   const parts = (name) => [...root.querySelectorAll(`[data-part="${name}"]`)]
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const routerState = window.history.state // Next needs it to come back to this page
 
   const stage = part('stage')
   const tabs = parts('tab')
@@ -258,7 +259,13 @@ export function startDiff(root) {
     const keepFocus = root.contains(document.activeElement)
     go(next)
     const { pathname, search } = window.location
-    window.history.replaceState(null, '', next ? `#${STEPS[next].id}` : pathname + search)
+    try {
+      // the browser's own function: Next's version adds a second call and renders the whole app again
+      const address = next ? `#${STEPS[next].id}` : pathname + search
+      History.prototype.replaceState.call(window.history, routerState, '', address)
+    } catch {
+      // Safari refuses more than 100 calls in a short time: the section has changed, only the address stays behind
+    }
     if (keepFocus) tabs[next].focus({ preventScroll: true })
   }
 

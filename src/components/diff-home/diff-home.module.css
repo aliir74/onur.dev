@@ -169,6 +169,9 @@
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
+  hyphenate-limit-chars: 8 3 4; /* never "re-pos" or "or-ange" */
+  -webkit-hyphenate-limit-before: 3; /* the same for Safari */
+  -webkit-hyphenate-limit-after: 4;
 }
 
 .root .note {
