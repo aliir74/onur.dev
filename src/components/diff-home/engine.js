@@ -47,6 +47,7 @@ export function startDiff(root) {
   const part = (name) => root.querySelector(`[data-part="${name}"]`)
   const parts = (name) => [...root.querySelectorAll(`[data-part="${name}"]`)]
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const home = window.location.pathname
   const routerState = window.history.state // Next needs it to come back to this page
 
   const stage = part('stage')
@@ -67,6 +68,8 @@ export function startDiff(root) {
   let filter = null
   let request = 0
   let last = 0
+  let addressTime = 0 // when the address last changed
+  let addressTimer = 0
   let touch = false
   let inside = false // the pointer is on the marks, not on text
   let near = -1 // the mark under the pointer
@@ -258,15 +261,26 @@ export function startDiff(root) {
     if (next === step || step < 0) return
     const keepFocus = root.contains(document.activeElement)
     go(next)
-    const { pathname, search } = window.location
-    try {
-      // the browser's own function: Next's version adds a second call and renders the whole app again
-      const address = next ? `#${STEPS[next].id}` : pathname + search
-      History.prototype.replaceState.call(window.history, routerState, '', address)
-    } catch {
-      // Safari refuses more than 100 calls in a short time: the section has changed, only the address stays behind
-    }
+    showAddress()
     if (keepFocus) tabs[next].focus({ preventScroll: true })
+  }
+
+  /**
+   * Puts the current section in the address. Safari allows a page 100 changes in ten seconds, and the links to other
+   * pages need some of them, so quick steps share one change.
+   */
+  function showAddress() {
+    clearTimeout(addressTimer)
+    if (window.location.pathname !== home) return // on the way to another page
+    const wait = addressTime + 200 - performance.now()
+    if (wait > 0) {
+      addressTimer = setTimeout(showAddress, wait)
+      return
+    }
+    addressTime = performance.now()
+    // the browser's own function: Next's version adds a second call and renders the whole app again
+    const address = step ? `#${STEPS[step].id}` : home + window.location.search
+    History.prototype.replaceState.call(window.history, routerState, '', address)
   }
 
   // ---- events
@@ -296,7 +310,11 @@ export function startDiff(root) {
       event.preventDefault()
       visit(Number(link.dataset.step))
     })
-    on(window, 'hashchange', () => go(stepInAddress()))
+    on(window, 'hashchange', () => {
+      if (window.location.pathname !== home) return
+      go(stepInAddress())
+      showAddress() // a typed address has no router state, and Next needs it to come back
+    })
     on(window, 'keydown', (event) => {
       if (event.key === 'Escape') unpin()
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
@@ -341,5 +359,6 @@ export function startDiff(root) {
     abort.abort()
     resized.disconnect()
     cancelAnimationFrame(request)
+    clearTimeout(addressTimer)
   }
 }
