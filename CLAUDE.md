@@ -29,12 +29,25 @@ Package manager: npm (has `package-lock.json`). Node 18.x required.
 
 ### Route Structure
 
-- `/` — Home page
+- `/` — Home page, drawn on a canvas (see Homepage below)
 - `/ashtad` and `/ashtad/fa` — English and Persian AI disclosure letters in `public/ashtad/`. `/assistant` redirects permanently to `/ashtad`. Run `node --test tests/ashtad.test.mjs` against a local server.
 - `/[slug]` — Dynamic pages from Contentful page collection
 - `/writing` — Blog listing; `/writing/[slug]` — Individual posts from Contentful
 - `/journey` — Journey/logbook from Contentful
 - `/writing.xml` — RSS feed
+
+### Homepage
+
+`src/components/diff-home/` shows Ali's work as a diff: one mark per merged pull request. Each section gives the same
+marks new places.
+
+- `index.js` renders all the text on the server. `diff-home.module.css` places the text and the empty drawing areas.
+  `engine.js` measures those areas through `data-part` attributes and fills them with marks.
+- A new section needs an entry in `STEPS` (`content.js`), a `Panel` (`index.js`) and a file in `sections/` that is
+  listed in `SECTIONS` (`engine.js`), all in the same order.
+- `marks.json` is a snapshot of GitHub up to 22 December 2026. Nothing is fetched. This repo is public, so a private
+  pull request may only carry its month, its sign (grew, shrank, even) and whether an agent signed it.
+- `src/components/site-shell.js` leaves out the side menu on `/` only.
 
 ### Key Patterns
 
