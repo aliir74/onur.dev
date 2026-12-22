@@ -48,7 +48,7 @@ export function startDiff(root) {
   const parts = (name) => [...root.querySelectorAll(`[data-part="${name}"]`)]
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const home = window.location.pathname
-  const routerState = window.history.state // Next needs it to come back to this page
+  const routerState = window.history.state
 
   const stage = part('stage')
   const tabs = parts('tab')
@@ -278,9 +278,11 @@ export function startDiff(root) {
       return
     }
     addressTime = performance.now()
-    // the browser's own function: Next's version adds a second call and renders the whole app again
     const address = step ? `#${STEPS[step].id}` : home + window.location.search
-    History.prototype.replaceState.call(window.history, routerState, '', address)
+    // Next needs its state to come back to this page, and an address that was typed, or clicked too early, has none
+    const state = window.history.state ?? routerState
+    // the browser's own function: Next's version adds a second call and renders the whole app again
+    History.prototype.replaceState.call(window.history, state, '', address)
   }
 
   // ---- events
@@ -313,7 +315,7 @@ export function startDiff(root) {
     on(window, 'hashchange', () => {
       if (window.location.pathname !== home) return
       go(stepInAddress())
-      showAddress() // a typed address has no router state, and Next needs it to come back
+      showAddress()
     })
     on(window, 'keydown', (event) => {
       if (event.key === 'Escape') unpin()
@@ -352,6 +354,7 @@ export function startDiff(root) {
     sections = SECTIONS.map((create) => create(context))
     listen()
     go(stepInAddress())
+    showAddress()
     resized.observe(stage)
   })
 
