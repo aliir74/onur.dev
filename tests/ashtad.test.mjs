@@ -29,6 +29,31 @@ for (const [path, lang, dir, other, phrase] of [
     assert.ok(html.includes('/_vercel/insights/script.js'))
     assert.ok(html.includes('https://www.iranicaonline.org/articles/correspondence-i/'))
   })
+
+  test(path + ' advertises a working square preview in the language of the letter', async () => {
+    const html = await (await request(path + '?utm_source=slack')).text()
+    const content = (key) => {
+      const tag = html.match(new RegExp(`<meta\\s+(?:property|name)="${key}"\\s+content="([^"]+)"`))
+      assert.ok(tag, `Missing metadata: ${key}`)
+      return tag[1]
+    }
+    assert.equal(content('og:title'), html.match(/<title>(.+?)<\/title>/)[1])
+    assert.equal(content('og:description'), content('description'))
+    assert.equal(content('og:url'), 'https://aliirani.com' + path)
+    assert.match(content('og:image:alt'), lang === 'fa' ? /اشتاد/ : /Ashtad/)
+    assert.equal(content('twitter:card'), 'summary')
+
+    const image = new URL(content('og:image'))
+    assert.equal(image.origin, 'https://www.aliirani.com')
+    const res = await request(image.pathname)
+    assert.equal(res.status, 200)
+    assert.equal(res.headers.get('content-type'), 'image/png')
+    const png = Buffer.from(await res.arrayBuffer())
+    assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
+    assert.equal(png.readUInt32BE(16), png.readUInt32BE(20))
+    assert.equal(png.readUInt32BE(16), Number(content('og:image:width')))
+    assert.equal(png.readUInt32BE(20), Number(content('og:image:height')))
+  })
 }
 
 for (const [file, type] of [
