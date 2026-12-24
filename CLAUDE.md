@@ -58,4 +58,5 @@ Package manager: npm (has `package-lock.json`). Node 18.x required.
 ## Environment Variables
 
 See `.env.example` — requires Contentful, Supabase, Raindrop, Tinybird, and Airtable credentials. `BASE_URL` must also
-be set.
+be set to a full http(s) URL. `npm run dev` and `npm start` stop at startup if it is missing, empty or invalid
+(`src/lib/check-base-url.mjs`). For local work use `BASE_URL=http://localhost:3000`.

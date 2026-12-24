@@ -1,4 +1,7 @@
 import million from 'million/compiler'
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_SERVER } from 'next/constants.js'
+
+import { checkBaseUrl } from './src/lib/check-base-url.mjs'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -62,4 +65,10 @@ const millionConfig = {
   rsc: true
 }
 
-export default million.next(nextConfig, millionConfig)
+const config = million.next(nextConfig, millionConfig)
+
+// Next.js has loaded the .env files by now. Builds are left alone, only `next dev` and `next start` serve pages.
+export default function getConfig(phase) {
+  if ([PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_SERVER].includes(phase)) checkBaseUrl(process.env.BASE_URL)
+  return config
+}
